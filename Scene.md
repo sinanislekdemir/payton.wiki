@@ -49,28 +49,73 @@ world = cam.screen_to_world(x, y, width, height)  # Unproject
 
 ## Lights
 
-Single point light with shadow mapping by default.
+Point lights that illuminate all directions. Every light automatically casts
+screen-space shadows when `shadow_quality > 0`.
 
 ```python
 from payton.scene.light import Light
 
+# Add lights to the scene's light list
 light = Light(
     position=[2, 3, 5],
-    color=[1.0, 1.0, 1.0]
+    color=[1.0, 1.0, 1.0],
 )
 scene.lights.append(light)
 ```
 
+There is no limit on the number of shadow-casting lights — all lights
+contribute shadows. The shadow cost scales linearly with
+`light_count × shadow_samples`.
+
 ## Shadow Quality
 
-Trade quality for performance:
+Screen-space shadows use a depth pre-pass + ray-marching in the fragment
+shader. Higher quality values give more accurate shadow boundaries at the
+cost of performance.
 
 ```python
 from payton.scene import SHADOW_NONE, SHADOW_LOW, SHADOW_MID, SHADOW_HIGH
 
-scene.shadow_quality = SHADOW_HIGH   # 2048x2048 cubemap
-scene.shadow_samples = 5             # PCF samples (1-20)
+scene.shadow_quality = SHADOW_HIGH   # enable shadows (0 = off)
+scene.shadow_samples = 10            # ray-march steps per light (1–20)
 ```
+
+| Setting | Effect |
+|---|---|
+| `shadow_quality = 0` | Shadows disabled (fastest) |
+| `shadow_quality = SHADOW_LOW` | Shadows enabled |
+| `shadow_quality = SHADOW_HIGH` | Shadows enabled (same as any > 0) |
+| `shadow_samples = 1` | Fast, coarse — for many lights or simple scenes |
+| `shadow_samples = 10` | Balanced (default) |
+| `shadow_samples = 20` | Most accurate — for distant lights or detailed geometry |
+
+### Configuring for longer distances
+
+When lights are far from objects, the ray-march needs more steps to
+accurately trace through the scene. Increase `shadow_samples` for:
+
+- Large outdoor scenes where lights are 10+ units from surfaces
+- Scenes with many thin or small objects that rays might step over
+- Lights placed far from the camera's view
+
+```python
+# Scene with distant overhead sun-like light
+scene.shadow_samples = 20   # dense ray-march for long-range accuracy
+```
+
+### Limitations
+
+Screen-space shadows are computed from the camera's depth buffer. This means:
+
+- **Off-screen occluders cannot cast shadows** — the occluder must be
+  visible on screen.
+- **Shadow shape follows the camera's perspective** — the shadow
+  silhouette may shift slightly when rotating the view.
+- **Self-shadowing is prevented** by a small depth bias, which may
+  miss very fine surface detail.
+
+For absolute geometric accuracy regardless of camera angle, consider
+traditional shadow maps (not available in this version).
 
 ## Themes
 
@@ -140,3 +185,25 @@ data = scene.to_dict()
 json_str = cube.to_json()
 restored_cube = Cube.from_json(json_str)
 ```
+
+## Screenshot
+
+Capture the current frame as PNG. Works from any thread (clock callbacks, keyboard handlers).
+
+```python
+# Programmatic — timestamp filename:
+scene.screenshot()                # → "1719123456.png"
+
+# With a custom filename:
+scene.screenshot("my_scene.png")
+
+# From a clock callback:
+def auto_capture(period, total):
+    if total > 5.0:
+        scene.screenshot(f"frame_{int(total)}.png")
+        scene.terminate()
+
+scene.create_clock("capture", 1.0, auto_capture)
+```
+
+Press `F12` anytime to take a screenshot with a timestamp filename.

@@ -23,7 +23,7 @@ scene.run()
 
 You'll see a 3D viewport with:
 - A ground grid
-- A point light with shadows
+- A point light with screen-space shadows
 - Orbit camera controls
 - 60 FPS render loop
 - Dark studio theme

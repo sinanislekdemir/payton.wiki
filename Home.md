@@ -15,7 +15,7 @@ scene.run()
 
 - **Zero boilerplate** — sensible defaults for everything
 - **Z-up** coordinate system (like Blender)
-- **60 FPS** out of the box with PBR-ish lighting + shadow mapping
+- **60 FPS** out of the box with PBR-ish lighting + screen-space shadows
 - **Built-in GUI**, physics, mesh tools, animation support
 - **73 examples** — every feature has a working script
 
@@ -57,6 +57,7 @@ A spinning cube with shadows in 12 lines. That's it.
 | `G` | Toggle grid |
 | `C` | Toggle perspective/orthographic |
 | `F2`/`F3` | Previous/next camera |
+| `F12` | Take screenshot (PNG in current directory) |
 | `H` | Toggle help overlay |
 | `Esc` | Quit |
 

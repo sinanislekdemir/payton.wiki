@@ -76,7 +76,7 @@ scene.shaders["red_shader"] = Shader(fragment=my_frag)
 scene.objects["cube"].shader = "red_shader"
 ```
 
-The built-in shader supports PBR-ish lighting, shadow maps (PCF), fog, and gamma correction. Set material properties:
+The built-in shader supports PBR-ish lighting, screen-space shadows, fog, and gamma correction. Set material properties:
 
 ```python
 scene.shaders["default"].set_material_properties(
